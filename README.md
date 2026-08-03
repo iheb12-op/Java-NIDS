@@ -133,12 +133,63 @@ Tests unitaires du moteur de détection :
 mvn test
 ```
 
+## Screenshots
+
+### Détection en temps réel : Port Scan + SYN Flood (attaque nmap réelle depuis Kali Linux)
+![Dashboard J-NIDS détectant Port Scan et SYN Flood](docs/screenshots/dashboard-detection.png)
+
+### Scan Nmap lancé depuis Kali Linux vers la machine surveillée
+![Scan Nmap depuis Kali](docs/screenshots/nmap-scan.png)
+
+### Build Maven réussi avec tous les tests unitaires validés
+![Build Maven réussi](docs/screenshots/maven-build-success.png)
+
 ## Résultats
 
-*(À compléter avec tes propres captures d'écran et mesures une fois les
-tests réalisés dans ton lab — voir la grille de résultats dans
-docs/TESTING.md. C'est cette section, remplie avec de vraies données, qui
-rendra le projet le plus convaincant pour un recruteur.)*
+Tests réalisés en conditions réelles : Kali Linux (VM VMware, réseau
+Host-only VMnet1, IP `192.168.230.131`) attaquant une machine Windows 11
+hôte (IP `192.168.230.1`), avec J-NIDS capturant en temps réel sur
+l'interface VMnet1.
+
+| Test | Outil | Détecté ? | Sévérité | Délai de détection | Source → Destination |
+|---|---|---|---|---|---|
+| Port Scan | `nmap -sS -Pn -p 1-500` | ✅ Oui | HIGH | < 10s (seuil configuré) | 192.168.230.131 → 192.168.230.1 |
+| SYN Flood | Effet de bord du scan nmap (500 SYN sans réponse) | ✅ Oui | CRITICAL | < 10s | 192.168.230.131 → 192.168.230.1 |
+| ARP Spoofing | `arpspoof -i eth0 -t 192.168.230.1 192.168.230.2` | ✅ Oui | CRITICAL | Quasi-instantané | 192.168.230.2 (MAC changée de `00:0c:29:f4:82:ea` vers `00:00:00:00:00:00`) |
+
+**Observations et enseignements :**
+
+- Un scan `nmap -sS` sur une plage de ports filtrés par le pare-feu de la
+  cible génère à la fois le pattern "Port Scan" (nombreux ports distincts
+  contactés) ET le pattern "SYN Flood" (nombreux SYN sans ACK reçu, car
+  aucun port ne répond) : les deux détecteurs se sont déclenchés
+  légitimement sur le même trafic, ce qui illustre bien qu'ils capturent
+  deux angles complémentaires d'un même événement réseau.
+
+- **Faux positif identifié et corrigé** : la première version du
+  `PortScanDetector` comptait tous les paquets TCP/UDP pour calculer les
+  "ports distincts contactés", sans distinguer une tentative de connexion
+  (SYN) d'une réponse de serveur. Résultat : la navigation web normale
+  (un navigateur ouvrant plusieurs connexions parallèles vers un même
+  CDN, chacune sur un port éphémère différent) déclenchait de fausses
+  alertes PORT_SCAN. Correction appliquée : ne compter que les paquets TCP
+  avec flag SYN=true et ACK=false (véritables tentatives de connexion),
+  ce qui élimine ce faux positif tout en conservant la détection réelle.
+
+- L'IP `192.168.230.2` utilisée dans le test ARP Spoofing n'existe pas
+  réellement sur le réseau — c'est une IP arbitraire choisie pour le test.
+  `arpspoof` a donc annoncé une fausse association pour une IP fictive ;
+  le détecteur a correctement identifié le changement d'association
+  IP→MAC malgré cela, ce qui valide la logique de détection.
+
+- **Performance** : capture stable sur plusieurs milliers de paquets
+  (testé jusqu'à ~21 000 paquets capturés en continu) sans dégradation
+  visible de la réactivité du dashboard (rafraîchissement toutes les 3s).
+
+**Point d'attention pour la reproduction de ces tests** : sous VMware, le
+mode réseau **Bridged** fonctionne mal avec certaines cartes Wi-Fi (échec
+de négociation DHCP côté VM). Le mode **Host-only** (VMnet dédié) s'est
+révélé plus fiable pour ce type de test en laboratoire local.
 
 ## Limitations
 
