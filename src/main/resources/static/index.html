@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J-NIDS | SOC Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <h1>J-NIDS</h1>
+            <span class="brand-sub">Network Intrusion Detection System</span>
+        </div>
+        <div class="capture-controls">
+            <select id="interfaceSelect"><option value="">Chargement des interfaces...</option></select>
+            <button id="startBtn" class="btn btn-start">▶ Démarrer</button>
+            <button id="stopBtn" class="btn btn-stop">■ Arrêter</button>
+            <span id="statusBadge" class="status-badge status-stopped">ARRÊTÉ</span>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Paquets capturés</span>
+                <span class="kpi-value" id="kpiPackets">0</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Alertes totales</span>
+                <span class="kpi-value" id="kpiAlerts">0</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">IP actives</span>
+                <span class="kpi-value" id="kpiActiveIps">0</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Interface</span>
+                <span class="kpi-value kpi-value-small" id="kpiInterface">-</span>
+            </div>
+        </section>
+
+        <section class="panels">
+            <div class="panel panel-alerts">
+                <h2>Dernières alertes</h2>
+                <table class="alert-table">
+                    <thead>
+                        <tr>
+                            <th>Sévérité</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Destination</th>
+                            <th>Heure</th>
+                            <th>Détails</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertsBody">
+                        <tr><td colspan="6" class="empty-row">Aucune alerte pour le moment</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel panel-side">
+                <h2>IP suspectes (top 10)</h2>
+                <ul id="suspiciousIpList" class="ip-list">
+                    <li class="empty-row">Aucune donnée</li>
+                </ul>
+
+                <h2>Alertes par type</h2>
+                <ul id="alertsByTypeList" class="type-list">
+                    <li class="empty-row">Aucune donnée</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        J-NIDS v1.0 — Projet pédagogique de Blue Team / SOC — Java 17 + Spring Boot + Pcap4J + SQLite
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+version: "3.8"
+
+services:
+  jnids:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: java-nids:1.0.0
+    container_name: java-nids
+    # network_mode host est nécessaire pour que le conteneur voie les
+    # interfaces réseau de l'hôte directement (sinon il ne verrait que le
+    # réseau virtuel Docker interne, inutile pour un IDS).
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./logs:/app/logs
+      - ./database:/app/database
+    restart: unless-stopped

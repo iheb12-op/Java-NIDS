@@ -1,0 +1,23 @@
+# Build
+target/
+*.class
+
+# Base de données locale et logs (générés à l'exécution, pas versionnés)
+database/*.db
+logs/*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Garder les dossiers dans Git même vides
+!logs/.gitkeep
+!database/.gitkeep

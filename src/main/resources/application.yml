@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: java-nids
+
+logging:
+  level:
+    root: INFO
+    com.jnids: INFO
+  file:
+    name: logs/jnids.log
+
+# --- Configuration métier de J-NIDS ---
+jnids:
+  database:
+    path: database/nids.db
+
+  capture:
+    # Nom de l'interface réseau à écouter par défaut (ex: eth0, wlan0, ens33)
+    # Laisser vide pour choisir via l'API /api/interfaces + POST /api/capture/start
+    default-interface: ""
+    snapshot-length: 65536      # taille max lue par paquet (octets)
+    read-timeout-millis: 10     # timeout de lecture pcap (ms)
+    promiscuous: true
+
+  analyzer:
+    window-seconds: 15          # fenêtre glissante d'analyse du trafic
+
+  detection:
+    port-scan:
+      enabled: true
+      distinct-ports-threshold: 20   # nb de ports distincts déclenchant l'alerte
+      window-seconds: 10
+      cooldown-seconds: 30            # anti-spam : délai avant ré-alerte même source
+
+    syn-flood:
+      enabled: true
+      syn-count-threshold: 100        # nb de SYN sans ACK sur la fenêtre
+      window-seconds: 10
+      cooldown-seconds: 30
+
+    arp-spoofing:
+      enabled: true
+      cooldown-seconds: 30
