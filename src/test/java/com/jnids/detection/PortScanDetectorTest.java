@@ -12,11 +12,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests unitaires : on instancie le detector directement (pas de contexte
- * Spring nécessaire), et on force les seuils via ReflectionTestUtils
- * puisqu'ils sont normalement injectés par @Value depuis application.yml.
- */
+
 class PortScanDetectorTest {
 
     private PortScanDetector detector;
@@ -58,9 +54,6 @@ class PortScanDetectorTest {
             PacketEvent event = tcpPacket(attacker, port);
             analyzer.record(event);
             Optional<Alert> alert = detector.evaluate(event, analyzer);
-            // On garde la PREMIÈRE alerte déclenchée : les suivantes, sur la
-            // même IP, sont volontairement bloquées par le cooldown anti-spam
-            // (comportement voulu en production, cf. PortScanDetector).
             if (firstAlert.isEmpty() && alert.isPresent()) {
                 firstAlert = alert;
             }
