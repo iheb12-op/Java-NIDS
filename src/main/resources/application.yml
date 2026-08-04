@@ -12,32 +12,28 @@ logging:
   file:
     name: logs/jnids.log
 
-# --- Configuration métier de J-NIDS ---
 jnids:
   database:
     path: database/nids.db
 
   capture:
-    # Nom de l'interface réseau à écouter par défaut (ex: eth0, wlan0, ens33)
-    # Laisser vide pour choisir via l'API /api/interfaces + POST /api/capture/start
     default-interface: ""
-    snapshot-length: 65536      # taille max lue par paquet (octets)
-    read-timeout-millis: 10     # timeout de lecture pcap (ms)
+    snapshot-length: 65536      
+    read-timeout-millis: 10    
     promiscuous: true
 
   analyzer:
-    window-seconds: 15          # fenêtre glissante d'analyse du trafic
+    window-seconds: 15         
 
   detection:
     port-scan:
       enabled: true
-      distinct-ports-threshold: 20   # nb de ports distincts déclenchant l'alerte
+      distinct-ports-threshold: 20   
       window-seconds: 10
-      cooldown-seconds: 30            # anti-spam : délai avant ré-alerte même source
-
+      cooldown-seconds: 30            
     syn-flood:
       enabled: true
-      syn-count-threshold: 100        # nb de SYN sans ACK sur la fenêtre
+      syn-count-threshold: 100        
       window-seconds: 10
       cooldown-seconds: 30
 
