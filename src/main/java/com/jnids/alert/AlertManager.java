@@ -14,20 +14,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * AlertManager centralise le traitement de toute alerte produite par le
- * DetectionEngine. Dans un vrai SOC, ce composant correspondrait au
- * "sink" qui route les événements de sécurité vers plusieurs destinations
- * (console, fichier de log, SIEM, base de données, email/Slack...).
- *
- * Ici, à chaque alerte :
- *  1. On l'affiche en console avec une couleur ANSI selon sa sévérité.
- *  2. On l'écrit dans logs/alerts.log (append), pour garder une trace même
- *     sans base de données.
- *  3. On la persiste en SQLite via DatabaseManager.
- *  4. On la garde dans un buffer en mémoire (bornés) pour que le dashboard
- *     REST puisse l'afficher rapidement sans requêter la base à chaque appel.
- */
+
 @Component
 public class AlertManager {
 
