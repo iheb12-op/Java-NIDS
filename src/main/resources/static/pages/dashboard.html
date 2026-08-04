@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · J-NIDS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body data-page="dashboard" data-page-title="Dashboard">
+
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <div class="main-area">
+      <div id="navbarMount"></div>
+
+      <main class="page-content">
+        <div class="page-header slide-in-up">
+          <div>
+            <h1>Vue d'ensemble</h1>
+            <p>Surveillance réseau en temps réel — capture, détection et alerting</p>
+          </div>
+        </div>
+
+        <!-- Bannière d'erreur si le backend est injoignable -->
+        <div id="dashboardErrorBanner" class="panel slide-in-up" style="display:none; margin-bottom:20px; border-color: var(--color-red); align-items:center; gap:10px; display:flex;">
+          <i class="fa-solid fa-triangle-exclamation" style="color: var(--color-red);"></i>
+          <span>Backend injoignable.</span>
+        </div>
+
+        <!-- Cartes statistiques -->
+        <section class="stat-grid">
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-blue"><i class="fa-solid fa-database"></i></div>
+            </div>
+            <div class="stat-value" id="statTotalPackets" data-raw-value="0">0</div>
+            <div class="stat-label">Paquets capturés</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-red"><i class="fa-solid fa-bell"></i></div>
+            </div>
+            <div class="stat-value" id="statTotalAlerts" data-raw-value="0">0</div>
+            <div class="stat-label">Alertes totales</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-orange"><i class="fa-solid fa-magnifying-glass"></i></div>
+            </div>
+            <div class="stat-value" id="statPortScan" data-raw-value="0">0</div>
+            <div class="stat-label">Port Scan</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-red"><i class="fa-solid fa-burst"></i></div>
+            </div>
+            <div class="stat-value" id="statSynFlood" data-raw-value="0">0</div>
+            <div class="stat-label">SYN Flood</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-red"><i class="fa-solid fa-diagram-project"></i></div>
+            </div>
+            <div class="stat-value" id="statArpSpoof" data-raw-value="0">0</div>
+            <div class="stat-label">ARP Spoof</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-blue"><i class="fa-solid fa-gauge"></i></div>
+            </div>
+            <div class="stat-value" id="statTrafficRate">0</div>
+            <div class="stat-label">Paquets / sec</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-blue"><i class="fa-solid fa-network-wired"></i></div>
+            </div>
+            <div class="stat-value" id="statActiveIps" data-raw-value="0">0</div>
+            <div class="stat-label">IP actives</div>
+          </div>
+
+          <div class="stat-card slide-in-up">
+            <div class="stat-card-top">
+              <div class="stat-icon icon-green" id="statCaptureIcon"><i class="fa-solid fa-satellite-dish"></i></div>
+            </div>
+            <div class="stat-value" id="statCaptureStatus" style="font-size:18px;">Arrêté</div>
+            <div class="stat-label">État de la capture</div>
+          </div>
+        </section>
+
+        <!-- Graphiques -->
+        <section class="chart-grid">
+          <div class="panel slide-in-up">
+            <div class="panel-header">
+              <h2>Évolution des alertes</h2>
+              <span class="panel-meta">par minute</span>
+            </div>
+            <div class="chart-canvas-wrap"><canvas id="chartAlertsEvolution"></canvas></div>
+          </div>
+
+          <div class="panel slide-in-up">
+            <div class="panel-header">
+              <h2>Répartition par type d'attaque</h2>
+            </div>
+            <div class="chart-canvas-wrap"><canvas id="chartAlertsByType"></canvas></div>
+          </div>
+
+          <div class="panel slide-in-up">
+            <div class="panel-header">
+              <h2>Top IP suspectes</h2>
+            </div>
+            <div class="chart-canvas-wrap"><canvas id="chartTopIps"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Alertes récentes -->
+        <section class="panel slide-in-up">
+          <div class="panel-header">
+            <h2>Dernières alertes</h2>
+            <a href="alerts.html" class="panel-meta" style="color: var(--color-blue);">Voir tout <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Sévérité</th><th>Type</th><th>Source</th><th>Destination</th><th>Heure</th></tr>
+            </thead>
+            <tbody id="recentAlertsBody">
+              <tr><td colspan="5" class="empty-state"><i class="fa-solid fa-shield"></i><p>Chargement...</p></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

@@ -60,10 +60,22 @@ public class TrafficAnalyzer {
         }
     }
 
-    /** Nombre de ports de destination DISTINCTS contactés par une IP source sur les N dernières secondes. */
+    /**
+     * Nombre de ports de destination DISTINCTS contactés par une IP source
+     * sur les N dernières secondes.
+     *
+     * Pour le TCP, on ne compte que les vraies tentatives de connexion
+     * (flag SYN=true, ACK=false). Sans ce filtre, du trafic de retour
+     * légitime (un serveur/CDN répondant sur plusieurs connexions
+     * parallèles à un navigateur) est compté comme "ports distincts
+     * contactés" et déclenche un faux positif — c'est un cas réel
+     * rencontré et corrigé pendant les tests de ce projet (voir README,
+     * section Résultats).
+     */
     public int distinctDestPorts(String sourceIp, int lastSeconds) {
         return (int) recentEvents(sourceIp, lastSeconds).stream()
                 .filter(e -> e.destPort() != null)
+                .filter(e -> !"TCP".equals(e.protocol()) || (e.synFlag() && !e.ackFlag()))
                 .map(PacketEvent::destPort)
                 .distinct()
                 .count();

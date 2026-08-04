@@ -53,6 +53,14 @@ public class PortScanDetector implements Detector {
         return "PORT_SCAN";
     }
 
+    // --- Accesseurs utilisés par SettingsController pour la modification à chaud des seuils ---
+    public int getPortsThreshold() { return portsThreshold; }
+    public void setPortsThreshold(int portsThreshold) { this.portsThreshold = portsThreshold; }
+    public int getWindowSeconds() { return windowSeconds; }
+    public void setWindowSeconds(int windowSeconds) { this.windowSeconds = windowSeconds; }
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
     @Override
     public Optional<Alert> evaluate(PacketEvent event, TrafficAnalyzer analyzer) {
         if (!enabled) return Optional.empty();

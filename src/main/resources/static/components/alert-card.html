@@ -1,0 +1,57 @@
+<!--
+  alert-card.html — composant réutilisable (pattern <template>).
+
+  Usage prévu : n'importe quelle page peut charger ce fragment une fois,
+  puis cloner le <template> autant de fois que nécessaire pour afficher une
+  alerte hors d'un tableau (ex: notification "nouvelle alerte critique" sur
+  Live Traffic, ou carte détaillée sur un futur écran mobile).
+
+  Exemple d'utilisation en JS :
+
+    const tplHtml = await fetch('../components/alert-card.html').then(r => r.text());
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = tplHtml;
+    const template = wrapper.querySelector('#alertCardTemplate');
+
+    function renderAlertCard(alert) {
+      const node = template.content.cloneNode(true);
+      node.querySelector('.alert-card').classList.add(`sev-border-${alert.severity}`);
+      node.querySelector('.alert-card-type').textContent = alert.attackType;
+      node.querySelector('.alert-card-sev').innerHTML =
+        `<span class="sev-badge sev-${alert.severity}">${alert.severity}</span>`;
+      node.querySelector('.alert-card-src').textContent = alert.sourceIp || '-';
+      node.querySelector('.alert-card-dst').textContent = alert.destinationIp || '-';
+      node.querySelector('.alert-card-time').textContent = new Date(alert.timestamp).toLocaleTimeString('fr-FR');
+      node.querySelector('.alert-card-details').textContent = alert.details || '';
+      return node;
+    }
+
+  Note : les pages actuelles (alerts.html, dashboard.html) construisent
+  leurs lignes de tableau directement via template literals JS pour de
+  meilleures performances sur de grandes listes (un seul innerHTML au lieu
+  de N clonages de nœuds DOM). Ce composant reste disponible pour tout
+  affichage HORS tableau, où le clonage de nœud est la bonne pratique.
+-->
+<template id="alertCardTemplate">
+  <div class="alert-card fade-in">
+    <div class="alert-card-top">
+      <span class="alert-card-type mono"></span>
+      <span class="alert-card-sev"></span>
+    </div>
+    <div class="alert-card-body">
+      <div class="detail-row">
+        <span class="detail-label">Source</span>
+        <span class="detail-value alert-card-src mono"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Destination</span>
+        <span class="detail-value alert-card-dst mono"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Heure</span>
+        <span class="detail-value alert-card-time mono"></span>
+      </div>
+    </div>
+    <p class="alert-card-details text-secondary" style="font-size:12px; margin-top:8px;"></p>
+  </div>
+</template>

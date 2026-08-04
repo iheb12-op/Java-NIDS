@@ -3,6 +3,7 @@ package com.jnids.web;
 import com.jnids.alert.Alert;
 import com.jnids.alert.AlertManager;
 import com.jnids.alert.Severity;
+import com.jnids.analyzer.PacketStatsCollector;
 import com.jnids.analyzer.TrafficAnalyzer;
 import com.jnids.capture.PacketCaptureService;
 import com.jnids.database.DatabaseManager;
@@ -25,15 +26,18 @@ public class AlertController {
     private final DatabaseManager databaseManager;
     private final PacketCaptureService captureService;
     private final TrafficAnalyzer trafficAnalyzer;
+    private final PacketStatsCollector packetStatsCollector;
 
     public AlertController(AlertManager alertManager,
                             DatabaseManager databaseManager,
                             PacketCaptureService captureService,
-                            TrafficAnalyzer trafficAnalyzer) {
+                            TrafficAnalyzer trafficAnalyzer,
+                            PacketStatsCollector packetStatsCollector) {
         this.alertManager = alertManager;
         this.databaseManager = databaseManager;
         this.captureService = captureService;
         this.trafficAnalyzer = trafficAnalyzer;
+        this.packetStatsCollector = packetStatsCollector;
     }
 
     @GetMapping("/alerts")
@@ -76,6 +80,10 @@ public class AlertController {
         stats.put("alertsByType", alertsByType);
         stats.put("topSuspiciousIps", topSuspiciousIps);
         stats.put("activeSourceIps", trafficAnalyzer.getActiveSourceIps().size());
+        stats.put("packetsByProtocol", packetStatsCollector.getPacketsByProtocol());
+        stats.put("packetsPerSecond", packetStatsCollector.getPacketsPerSecond());
+        stats.put("topActiveIps", packetStatsCollector.getTopActiveIps(10));
+        stats.put("topDestinationPorts", packetStatsCollector.getTopDestinationPorts(10));
 
         return ResponseEntity.ok(stats);
     }

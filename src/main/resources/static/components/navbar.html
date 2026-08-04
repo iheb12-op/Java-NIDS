@@ -1,0 +1,41 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Ouvrir le menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <span class="topbar-system-name" id="topbarPageTitle">J-NIDS</span>
+
+    <span class="capture-status-pill status-stopped" id="captureStatusPill">
+      <span class="dot"></span>
+      <span id="captureStatusText">Arrêté</span>
+    </span>
+
+    <div class="traffic-pulse" id="trafficPulse">
+      <canvas id="trafficPulseCanvas" width="90" height="24"></canvas>
+      <span id="trafficPulseValue">0 pkt/s</span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <span class="topbar-alert-badge">
+      <i class="fa-solid fa-bell"></i>
+      <span id="topbarAlertCount">0</span> alertes
+    </span>
+
+    <span class="topbar-clock" id="topbarClock">--:--:--</span>
+
+    <select class="select-input" id="topbarInterfaceSelect" style="max-width:180px;">
+      <option value="">Chargement...</option>
+    </select>
+
+    <button class="btn btn-success btn-icon-only" id="topbarStartBtn" title="Démarrer la capture">
+      <i class="fa-solid fa-play"></i>
+    </button>
+    <button class="btn btn-danger btn-icon-only" id="topbarStopBtn" title="Arrêter la capture">
+      <i class="fa-solid fa-stop"></i>
+    </button>
+    <button class="btn btn-ghost btn-icon-only" id="topbarRefreshBtn" title="Rafraîchir maintenant">
+      <i class="fa-solid fa-rotate"></i>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,128 @@
+/* ==========================================================================
+   J-NIDS — dashboard.css
+   Styles propres à des pages spécifiques (non réutilisés ailleurs).
+   ========================================================================== */
+
+/* ---------- LIVE TRAFFIC ---------- */
+.live-feed {
+  max-height: 480px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column-reverse; /* les nouveaux paquets poussent vers le haut visuellement */
+  gap: 1px;
+}
+.live-feed-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 1fr 70px 60px;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: center;
+}
+.live-feed-row .proto-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  width: fit-content;
+}
+.proto-TCP  { background: var(--color-blue-soft); color: var(--color-blue); }
+.proto-UDP  { background: var(--color-green-soft); color: var(--color-green); }
+.proto-ARP  { background: var(--color-orange-soft); color: var(--color-orange); }
+.proto-ICMP { background: rgba(168,85,247,0.14); color: #c084fc; }
+.proto-OTHER{ background: rgba(148,163,184,0.14); color: var(--text-muted); }
+
+.live-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.live-counter {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.top-talkers-list { display: flex; flex-direction: column; gap: 10px; }
+.top-talker-row { display: flex; align-items: center; gap: 10px; }
+.top-talker-row .ip { font-family: var(--font-mono); font-size: 12px; width: 130px; flex-shrink: 0; }
+.top-talker-bar-track { flex: 1; height: 6px; border-radius: 3px; background: var(--bg-elevated); overflow: hidden; }
+.top-talker-bar-fill { height: 100%; border-radius: 3px; background: var(--color-blue); transition: width var(--transition-base); }
+.top-talker-count { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); width: 34px; text-align: right; }
+
+/* ---------- SETTINGS ---------- */
+.settings-section { margin-bottom: 20px; }
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row-label { max-width: 340px; }
+.settings-row-label strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.settings-row-label span { font-size: 11.5px; color: var(--text-muted); }
+.settings-row-control { display: flex; align-items: center; gap: 8px; }
+.settings-row-control input[type="number"] { width: 90px; }
+
+.toggle-switch {
+  position: relative;
+  width: 38px; height: 21px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+.toggle-switch.on { background: var(--color-green-soft); border-color: var(--color-green); }
+.toggle-switch.on::after { background: var(--color-green); transform: translateX(17px); }
+
+/* ---------- HEATMAP HORAIRE (Statistics) ---------- */
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 3px;
+}
+.heatmap-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  position: relative;
+}
+.heatmap-cell[data-level="1"] { background: rgba(59,130,246,0.25); }
+.heatmap-cell[data-level="2"] { background: rgba(59,130,246,0.5); }
+.heatmap-cell[data-level="3"] { background: rgba(59,130,246,0.75); }
+.heatmap-cell[data-level="4"] { background: var(--color-blue); }
+.heatmap-labels {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  margin-top: 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ---------- MINI CARTE RÉSEAU ---------- */
+.network-map-wrap { height: 280px; display: flex; align-items: center; justify-content: center; }
+.network-map-wrap svg { width: 100%; height: 100%; }
+.net-node-label { font-family: var(--font-mono); font-size: 9px; fill: var(--text-muted); }
+
+/* ---------- KV list générique (top ports, top protocoles) ---------- */
+.kv-list { display: flex; flex-direction: column; gap: 9px; }
+.kv-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+.kv-row .kv-key { display: flex; align-items: center; gap: 8px; }
+.kv-row .kv-dot { width: 8px; height: 8px; border-radius: 2px; }
+.kv-row .kv-val { font-family: var(--font-mono); color: var(--text-secondary); }

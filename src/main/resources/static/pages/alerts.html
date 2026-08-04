@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerts · J-NIDS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body data-page="alerts" data-page-title="Alerts">
+
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+
+    <div class="main-area">
+      <div id="navbarMount"></div>
+
+      <main class="page-content">
+        <div class="page-header slide-in-up">
+          <div>
+            <h1>Alertes de sécurité</h1>
+            <p>Historique complet des détections, filtrable et exportable</p>
+          </div>
+        </div>
+
+        <section class="panel slide-in-up">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="text-input" placeholder="Rechercher une IP, un type...">
+              </div>
+              <select id="filterSeverity" class="select-input">
+                <option value="">Toutes sévérités</option>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+              <select id="filterType" class="select-input"><option value="">Tous les types</option></select>
+              <span class="text-muted" id="alertsResultCount">0 alerte(s)</span>
+            </div>
+            <div class="table-toolbar-right">
+              <button class="btn btn-ghost" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> CSV</button>
+              <button class="btn btn-ghost" id="exportJsonBtn"><i class="fa-solid fa-file-code"></i> JSON</button>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-sort="timestamp">Date <i class="fa-solid fa-sort"></i></th>
+                <th>Heure</th>
+                <th data-sort="attackType">Attack <i class="fa-solid fa-sort"></i></th>
+                <th data-sort="sourceIp">Source IP <i class="fa-solid fa-sort"></i></th>
+                <th>Destination IP</th>
+                <th>Protocol</th>
+                <th data-sort="severity">Severity <i class="fa-solid fa-sort"></i></th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="alertsTableBody">
+              <tr><td colspan="9" class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i><p>Chargement...</p></td></tr>
+            </tbody>
+          </table>
+
+          <div class="table-pagination">
+            <span id="pageIndicator">Page 1 / 1</span>
+            <div class="pagination-controls" id="paginationControls"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Panneau latéral : détail d'une alerte -->
+  <div class="side-panel-overlay" id="sidePanelOverlay"></div>
+  <aside class="side-panel" id="sidePanel">
+    <div class="side-panel-header">
+      <h3>Détail de l'alerte</h3>
+      <button class="side-panel-close" id="sidePanelClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="side-panel-body">
+      <div style="margin-bottom:18px;" id="detailSeverityBadge"></div>
+
+      <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value" id="detailAttackType">-</span></div>
+      <div class="detail-row"><span class="detail-label">IP Source</span><span class="detail-value" id="detailSourceIp">-</span></div>
+      <div class="detail-row"><span class="detail-label">IP Destination</span><span class="detail-value" id="detailDestIp">-</span></div>
+      <div class="detail-row"><span class="detail-label">Horodatage</span><span class="detail-value" id="detailTimestamp">-</span></div>
+      <div class="detail-row"><span class="detail-label">Règle déclenchée</span><span class="detail-value" id="detailRuleId">-</span></div>
+
+      <div style="margin-top:20px;">
+        <div class="detail-label" style="color: var(--text-muted); font-size:12px; margin-bottom:8px;">Description</div>
+        <p style="font-size:13px; line-height:1.6; color: var(--text-secondary);" id="detailDescription">-</p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/alerts.js"></script>
+</body>
+</html>

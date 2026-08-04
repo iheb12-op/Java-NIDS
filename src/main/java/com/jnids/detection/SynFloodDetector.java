@@ -60,6 +60,14 @@ public class SynFloodDetector implements Detector {
         return "SYN_FLOOD";
     }
 
+    // --- Accesseurs utilisés par SettingsController pour la modification à chaud des seuils ---
+    public int getSynThreshold() { return synThreshold; }
+    public void setSynThreshold(int synThreshold) { this.synThreshold = synThreshold; }
+    public int getWindowSeconds() { return windowSeconds; }
+    public void setWindowSeconds(int windowSeconds) { this.windowSeconds = windowSeconds; }
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
     @Override
     public Optional<Alert> evaluate(PacketEvent event, TrafficAnalyzer analyzer) {
         if (!enabled) return Optional.empty();

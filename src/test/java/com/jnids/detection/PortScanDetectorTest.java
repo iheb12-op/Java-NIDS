@@ -50,7 +50,7 @@ class PortScanDetectorTest {
         }
     }
 
-  @Test
+    @Test
     void shouldAlertWhenThresholdReached() {
         String attacker = "192.168.1.50";
         Optional<Alert> firstAlert = Optional.empty();
