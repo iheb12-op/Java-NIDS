@@ -13,32 +13,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * PacketStatsCollector alimente le dashboard avec des métriques de trafic
- * agrégées, complémentaires à celles de TrafficAnalyzer (qui sert la
- * détection). Séparé de TrafficAnalyzer par principe de responsabilité
- * unique : l'un existe pour détecter des attaques, l'autre pour informer
- * un humain sur l'état général du réseau.
- *
- * Toutes les valeurs exposées ici sont calculées à partir du trafic
- * RÉELLEMENT capturé — rien n'est simulé côté backend. Le frontend peut
- * donc les afficher telles quelles sans mention "donnée simulée".
- */
+
 @Component
 public class PacketStatsCollector implements PacketEventListener {
 
     private final PacketCaptureService captureService;
 
-    // Compteur de paquets par protocole depuis le début de la capture
     private final Map<String, AtomicLong> packetsByProtocol = new ConcurrentHashMap<>();
 
-    // Compteur de paquets par IP source depuis le début de la capture (pour "Top Talkers")
     private final Map<String, AtomicLong> packetsBySourceIp = new ConcurrentHashMap<>();
 
-    // Compteur par port de destination (TCP/UDP) depuis le début de la capture
     private final Map<Integer, AtomicLong> packetsByDestPort = new ConcurrentHashMap<>();
 
-    // Horodatages des paquets des 60 dernières secondes, pour calculer un débit (paquets/s)
     private final ConcurrentLinkedDeque<Instant> recentTimestamps = new ConcurrentLinkedDeque<>();
     private static final int RATE_WINDOW_SECONDS = 60;
 
@@ -77,7 +63,6 @@ public class PacketStatsCollector implements PacketEventListener {
         }
     }
 
-    /** Répartition du trafic capturé par protocole, triée par volume décroissant. */
     public Map<String, Long> getPacketsByProtocol() {
         Map<String, Long> result = new LinkedHashMap<>();
         packetsByProtocol.entrySet().stream()
@@ -86,7 +71,6 @@ public class PacketStatsCollector implements PacketEventListener {
         return result;
     }
 
-    /** Top N des IP sources par volume total de paquets capturés (données réelles, "Top Talkers"). */
     public Map<String, Long> getTopActiveIps(int limit) {
         Map<String, Long> result = new LinkedHashMap<>();
         packetsBySourceIp.entrySet().stream()
@@ -96,7 +80,6 @@ public class PacketStatsCollector implements PacketEventListener {
         return result;
     }
 
-    /** Top N des ports de destination les plus contactés (données réelles). */
     public Map<Integer, Long> getTopDestinationPorts(int limit) {
         Map<Integer, Long> result = new LinkedHashMap<>();
         packetsByDestPort.entrySet().stream()
@@ -106,7 +89,6 @@ public class PacketStatsCollector implements PacketEventListener {
         return result;
     }
 
-    /** Débit instantané approximatif, en paquets par seconde, sur la dernière minute. */
     public double getPacketsPerSecond() {
         int count = recentTimestamps.size();
         return count == 0 ? 0.0 : Math.round((count / (double) RATE_WINDOW_SECONDS) * 100.0) / 100.0;
