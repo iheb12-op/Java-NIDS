@@ -135,14 +135,64 @@ mvn test
 
 ## Screenshots
 
-### Détection en temps réel : Port Scan + SYN Flood (attaque nmap réelle depuis Kali Linux)
-![Dashboard J-NIDS détectant Port Scan et SYN Flood](docs/screenshots/dashboard-detection.png)
+### Dashboard — vue d'ensemble avec 7 alertes réelles détectées (Port Scan, SYN Flood, ARP Spoofing)
+![Dashboard J-NIDS](docs/screenshots/dashboard-overview.png)
 
-### Scan Nmap lancé depuis Kali Linux vers la machine surveillée
-![Scan Nmap depuis Kali](docs/screenshots/nmap-scan.png)
+### Page Alerts — table complète, filtrable et exportable
+![Page Alerts](docs/screenshots/alerts-page.png)
 
-### Build Maven réussi avec tous les tests unitaires validés
-![Build Maven réussi](docs/screenshots/maven-build-success.png)
+### Page Live Traffic — flux d'événements et Top Talkers en temps réel
+![Page Live Traffic](docs/screenshots/live-traffic-page.png)
+
+## Frontend — Dashboard SOC
+
+Le dashboard a été entièrement reconstruit en interface multi-pages
+professionnelle (HTML5 / CSS3 / JavaScript ES6 / Bootstrap 5 / Chart.js /
+Font Awesome, dark mode uniquement), inspirée de l'ergonomie d'outils type
+Splunk / Wazuh / Kibana sans en copier le design.
+
+```
+src/main/resources/static/
+├── index.html                 → redirige vers pages/dashboard.html
+├── components/                → fragments HTML réutilisables (sidebar, navbar, alert-card)
+├── css/
+│   ├── style.css               → design tokens, reset, layout
+│   ├── components.css          → sidebar, navbar, cartes, table, badges, panneau latéral
+│   ├── dashboard.css           → styles propres à des pages spécifiques
+│   └── animations.css          → fade/slide/pulse/skeleton, avec respect de prefers-reduced-motion
+├── js/
+│   ├── utils.js                 → formatage, debounce, toasts, export CSV/JSON, anti-XSS
+│   ├── api.js                    → point d'accès UNIQUE à l'API REST (URL configurable)
+│   ├── layout.js                 → injection sidebar/navbar, horloge, statut capture, pouls réseau
+│   ├── charts.js                  → fabriques Chart.js réutilisables (thème sombre cohérent)
+│   ├── dashboard.js, alerts.js, statistics.js, live-traffic.js, settings.js
+│                                    → logique propre à chaque page
+└── pages/
+    ├── dashboard.html · alerts.html · statistics.html
+    ├── live-traffic.html · settings.html · about.html
+```
+
+**Pages** : Dashboard (8 cartes statistiques animées + 3 graphiques + alertes
+récentes), Alerts (table avec recherche/tri/filtres/pagination/export
+CSV+JSON/panneau de détail latéral), Live Traffic (flux d'événements + Top
+Talkers + répartition protocolaire), Statistics (top IP/ports/protocoles,
+évolution des attaques, heatmap horaire réelle, temps moyen entre alertes),
+Settings (seuils de détection modifiables à chaud côté backend, préférences
+d'affichage côté navigateur), About.
+
+**Principe de transparence des données** : toute valeur affichée provient
+du backend et reflète du trafic réellement capturé — rien n'est simulé côté
+frontend. La page Live Traffic fonctionne par polling (pas de flux
+paquet-par-paquet en v1, ce qui nécessiterait un WebSocket — voir
+Améliorations futures) ; ceci est documenté explicitement dans l'interface
+elle-même plutôt que dissimulé.
+
+**Endpoints backend ajoutés pour ce frontend** :
+- `GET/POST /api/settings/thresholds` — lecture/écriture à chaud des seuils
+  de détection (Port Scan, SYN Flood), en mémoire uniquement.
+- `/api/statistics` enrichi avec `packetsByProtocol`, `packetsPerSecond`,
+  `topActiveIps`, `topDestinationPorts` (calculés par le nouveau composant
+  `PacketStatsCollector`).
 
 ## Résultats
 
