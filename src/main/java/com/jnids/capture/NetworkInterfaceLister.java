@@ -8,11 +8,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Wrapper simple autour de Pcaps.findAllDevs(), qui interroge libpcap pour
- * obtenir la liste des interfaces réseau visibles par le système
- * (physiques : eth0, wlan0 ; virtuelles : docker0, veth*, lo...).
- */
 @Component
 public class NetworkInterfaceLister {
 
@@ -38,7 +33,6 @@ public class NetworkInterfaceLister {
         return result;
     }
 
-    /** Retrouve un PcapNetworkInterface Pcap4J à partir de son nom système (ex: "eth0"). */
     public PcapNetworkInterface findByName(String name) throws PcapNativeException {
         for (PcapNetworkInterface device : Pcaps.findAllDevs()) {
             if (device.getName().equals(name)) {
