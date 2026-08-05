@@ -14,28 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Cœur de la couche "Packet Capture Layer" de l'architecture.
- *
- * Responsabilité UNIQUE : ouvrir une interface réseau en mode promiscuous,
- * lire les paquets qui transitent, les transmettre au PacketParser, puis
- * notifier tous les listeners enregistrés (analyzer, detection engine...).
- *
- * Ce service ne prend AUCUNE décision de sécurité : ce n'est pas son rôle
- * (séparation des responsabilités).
- *
- * Fonctionnement de Pcap4J en interne :
- *  - PcapNetworkInterface.openLive(...) ouvre un "handle" sur la carte réseau.
- *  - Le mode "promiscuous" désactive le filtrage matériel de la carte réseau :
- *    normalement, une carte ne remonte au système que les trames qui lui sont
- *    adressées (à sa MAC) ou en broadcast/multicast. En mode promiscuous,
- *    TOUTES les trames visibles sur le segment réseau sont remontées — c'est
- *    indispensable pour un IDS qui doit voir le trafic des autres machines
- *    (ex: sur un port mirror / SPAN, ou un hub, ou en tant que passerelle).
- *  - handle.loop(count, listener) bloque le thread appelant et invoke le
- *    listener pour chaque paquet reçu. On l'exécute donc dans un thread
- *    séparé pour ne jamais bloquer l'application (ni l'API REST).
- */
+
 @Service
 public class PacketCaptureService {
 
