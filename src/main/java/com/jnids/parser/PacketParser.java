@@ -5,37 +5,10 @@ import org.pcap4j.util.MacAddress;
 
 import java.time.Instant;
 
-/**
- * PacketParser applique la connaissance du modèle OSI pour "désencapsuler"
- * un paquet brut capturé sur le fil.
- *
- * Rappel théorique (couches traversées, de la plus basse à la plus haute) :
- *
- *   Ethernet Frame (couche 2 - liaison)
- *       en-tête : MAC source, MAC destination, EtherType (0x0800=IPv4, 0x0806=ARP)
- *       |
- *       v
- *   IP Packet (couche 3 - réseau)  [uniquement si EtherType = IPv4]
- *       en-tête : IP source, IP destination, protocole encapsulé (TCP=6, UDP=17, ICMP=1)
- *       |
- *       v
- *   TCP / UDP / ICMP (couche 4 - transport, ou couche 3 pour ICMP)
- *       TCP : port source, port destination, flags (SYN, ACK, FIN, RST...)
- *       UDP : port source, port destination
- *       ICMP : type/code (ex: echo request/reply = ping)
- *
- * ARP est un cas particulier : ce n'est pas de l'IP, c'est un protocole de
- * couche 2/3 qui sert à résoudre une IP en adresse MAC. Il transite
- * directement dans une trame Ethernet (EtherType = 0x0806), sans passer par IP.
- * C'est pourquoi on le traite en parallèle de la branche IP ci-dessous.
- */
+
 public class PacketParser {
 
-    /**
-     * Transforme un paquet Pcap4J en PacketEvent, ou retourne null si le
-     * paquet ne contient aucune information exploitable (ex: trame Ethernet
-     * pure sans charge utile connue).
-     */
+   
     public PacketEvent parse(Packet rawPacket, int wireLength) {
         if (rawPacket == null) {
             return null;
@@ -52,7 +25,6 @@ public class PacketParser {
             dstMac = dstMacAddr != null ? dstMacAddr.toString() : null;
         }
 
-        // --- Cas ARP ---
         ArpPacket arpPacket = rawPacket.get(ArpPacket.class);
         if (arpPacket != null) {
             ArpPacket.ArpHeader arpHeader = arpPacket.getHeader();
@@ -72,7 +44,6 @@ public class PacketParser {
             );
         }
 
-        // --- Cas IPv4 (TCP / UDP / ICMP) ---
         IpV4Packet ipV4Packet = rawPacket.get(IpV4Packet.class);
         if (ipV4Packet != null) {
             IpV4Packet.IpV4Header ipHeader = ipV4Packet.getHeader();
@@ -131,7 +102,6 @@ public class PacketParser {
                 );
             }
 
-            // IP connu mais protocole de transport non géré explicitement (ex: GRE, ESP...)
             return new PacketEvent(
                     Instant.now(),
                     srcMac, dstMac,
