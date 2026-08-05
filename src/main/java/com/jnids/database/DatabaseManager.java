@@ -14,20 +14,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DatabaseManager encapsule toute la persistance SQLite du projet.
- *
- * Pourquoi SQLite ? C'est une base de données EMBARQUÉE : pas de serveur à
- * installer ni administrer, tout est stocké dans un unique fichier
- * (database/nids.db). Idéal pour un outil autonome distribué en jar unique
- * ou en conteneur Docker minimal. Le driver JDBC pur-Java (org.xerial:sqlite-jdbc)
- * ne nécessite même pas d'installation système.
- *
- * On utilise volontairement du JDBC "brut" (pas de JPA/Hibernate) : c'est un
- * choix pédagogique pour bien comprendre SQL, les PreparedStatement (et la
- * protection contre l'injection SQL qu'ils offrent), et le cycle de vie
- * d'une Connection — des compétences transférables à n'importe quelle stack.
- */
+
 @Component
 public class DatabaseManager {
 
@@ -75,12 +62,7 @@ public class DatabaseManager {
         }
     }
 
-    /**
-     * Insère une alerte et retourne l'objet complété avec l'id généré par
-     * SQLite (AUTOINCREMENT). L'utilisation de PreparedStatement empêche
-     * toute injection SQL : les valeurs sont passées comme paramètres liés
-     * (?), jamais concaténées directement dans la requête.
-     */
+  
     public Alert insertAlert(Alert alert) {
         String sql = """
             INSERT INTO alerts (attack_type, source_ip, destination_ip, severity, timestamp, details)
@@ -123,7 +105,6 @@ public class DatabaseManager {
         return alerts;
     }
 
-    /** Recherche paramétrable : chaque critère est optionnel (null = ignoré). */
     public List<Alert> searchAlerts(String attackType, String sourceIp, Severity severity, int limit) {
         StringBuilder sql = new StringBuilder("SELECT * FROM alerts WHERE 1=1");
         List<Object> params = new ArrayList<>();
