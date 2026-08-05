@@ -8,16 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Expose les seuils de détection actuellement actifs et permet de les
- * modifier SANS redémarrer l'application. Utile en usage réel (SOC) : un
- * analyste doit pouvoir durcir ou assouplir la sensibilité selon le
- * contexte (ex: pendant une campagne de pentest planifiée) sans recompiler.
- *
- * Note : ces changements sont en mémoire uniquement (perdus au redémarrage
- * de l'application) — ils ne sont pas réécrits dans application.yml. C'est
- * une limitation assumée en v1, documentée dans le README.
- */
+
 @RestController
 @RequestMapping("/api/settings")
 public class SettingsController {
