@@ -12,25 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * === Détection de Port Scan ===
- *
- * Concept théorique : un scan de ports (ex: `nmap -sS cible`) consiste à
- * envoyer des paquets (souvent des SYN TCP) vers de nombreux ports
- * différents d'une même machine cible, dans un intervalle de temps court,
- * pour découvrir quels services sont ouverts. C'est typiquement la première
- * étape de la phase de reconnaissance d'une attaque (MITRE ATT&CK: T1046).
- *
- * Règle appliquée ici : si une IP source contacte plus de
- * `distinct-ports-threshold` ports DISTINCTS en moins de `window-seconds`
- * secondes, on lève une alerte.
- *
- * Anti-spam (cooldown) : sans garde-fou, chaque nouveau paquet du scan
- * redéclencherait une alerte identique -> un vrai SOC ne veut pas être
- * noyé sous des doublons. On mémorise donc le dernier moment d'alerte par
- * IP source et on impose un délai minimum (`cooldown-seconds`) avant de
- * pouvoir re-alerter sur la même source.
- */
+
 @Component
 public class PortScanDetector implements Detector {
 
@@ -53,7 +35,6 @@ public class PortScanDetector implements Detector {
         return "PORT_SCAN";
     }
 
-    // --- Accesseurs utilisés par SettingsController pour la modification à chaud des seuils ---
     public int getPortsThreshold() { return portsThreshold; }
     public void setPortsThreshold(int portsThreshold) { this.portsThreshold = portsThreshold; }
     public int getWindowSeconds() { return windowSeconds; }
