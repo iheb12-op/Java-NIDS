@@ -9,14 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Expose le pilotage de la capture réseau au dashboard (démarrage/arrêt,
- * liste des interfaces disponibles, statut courant).
- *
- * Note sécurité : dans un vrai produit, ces endpoints devraient être
- * protégés par authentification (Spring Security) — hors périmètre v1,
- * documenté comme amélioration future (Phase 9 / README limitations).
- */
 @RestController
 @RequestMapping("/api/capture")
 public class CaptureController {
