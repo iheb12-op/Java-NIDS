@@ -12,22 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * DetectionEngine est le chef d'orchestre de la couche détection.
- *
- * Il s'enregistre comme PacketEventListener auprès du PacketCaptureService
- * (pattern Observer) : à chaque paquet décodé, il :
- *   1. Alimente le TrafficAnalyzer (mémoire glissante).
- *   2. Fait évaluer l'événement par CHAQUE Detector enregistré (pattern
- *      Strategy — cf Detector.java).
- *   3. Transmet toute alerte générée à l'AlertManager.
- *
- * Spring injecte automatiquement TOUTES les implémentations de l'interface
- * Detector présentes dans le contexte (List<Detector>) — c'est ce qui rend
- * l'ajout d'une nouvelle règle de détection totalement transparent : il
- * suffit de créer une nouvelle classe @Component implémentant Detector,
- * sans toucher à ce fichier (principe Open/Closed).
- */
+
 @Component
 public class DetectionEngine implements PacketEventListener {
 
