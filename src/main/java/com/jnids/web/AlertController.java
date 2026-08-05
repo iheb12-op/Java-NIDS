@@ -13,11 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Expose les endpoints consommés par le dashboard SOC :
- *   GET /api/alerts        -> liste des alertes (récentes en mémoire, ou historique complet en base)
- *   GET /api/statistics     -> compteurs globaux (paquets, alertes, IP suspectes...)
- */
+
 @RestController
 @RequestMapping("/api")
 public class AlertController {
