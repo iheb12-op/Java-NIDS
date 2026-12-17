@@ -76,7 +76,7 @@ sudo apt install openjdk-17-jdk maven libpcap-dev git -y
 ### Cloner et builder
 
 ```bash
-git clone <url-de-ton-repo>
+git clone https://github.com/iheb12-op/Java-NIDS.git
 cd Java-NIDS
 mvn clean package
 ```
