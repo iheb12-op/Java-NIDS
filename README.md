@@ -1,270 +1,221 @@
-# J-NIDS — Java Lightweight Network Intrusion Detection System
+# J-NIDS — Java Network Intrusion Detection System
 
-Un IDS réseau léger écrit en Java, capable de capturer le trafic en temps
-réel, de détecter des comportements suspects (scan de ports, SYN flood, ARP
-spoofing) et de les visualiser dans un dashboard façon SOC.
+<div align="center">
 
-Projet pédagogique construit pour comprendre en profondeur : capture réseau
-bas niveau, modèle OSI, détection d'intrusion signature-based, et
-architecture logicielle Java professionnelle.
+**A lightweight, real-time Network IDS built with Java 17**
 
----
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Maven](https://img.shields.io/badge/Build-Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://maven.apache.org/)
+[![SQLite](https://img.shields.io/badge/Storage-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-## Sommaire
+[Features](#-features) · [Architecture](#-architecture) · [Quick Start](#-quick-start) · [API](#-api-overview) · [Validation](#-lab-validation) · [Limitations](#-limitations)
 
-- [Description](#description)
-- [Architecture](#architecture)
-- [Technologies](#technologies)
-- [Installation](#installation)
-- [Utilisation](#utilisation)
-- [Tests de sécurité](#tests-de-sécurité)
-- [Résultats](#résultats)
-- [Limitations](#limitations)
-- [Améliorations futures](#améliorations-futures)
+</div>
 
 ---
 
-## Description
+## Overview
 
-J-NIDS analyse le trafic réseau en direct sur une interface donnée et
-applique des règles de détection de type Blue Team :
+**J-NIDS** is an educational, defensive network-monitoring application written in Java. It captures packets from a selected network interface, analyzes traffic with configurable detection thresholds, records alerts, and presents monitoring information through a web dashboard.
 
-- **Port Scan** : détecte une IP source contactant un grand nombre de ports
-  distincts en peu de temps (ex: `nmap -sS`).
-- **SYN Flood** : détecte un volume anormal de paquets TCP SYN sans ACK
-  correspondant (déni de service).
-- **ARP Spoofing** : détecte un changement suspect d'association IP↔MAC
-  (empoisonnement de cache ARP, attaque Man-in-the-Middle).
+The project explores packet capture, protocol analysis, detection logic, backend design, persistence, and SOC-oriented visualization in one practical lab.
 
-Chaque alerte est classée par sévérité (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`),
-affichée en console, journalisée, persistée en base SQLite, et visible en
-temps quasi-réel dans un dashboard web.
+> **Scope:** this is a learning and lab project, not a production-grade IDS or a replacement for a mature network-security platform.
 
-## Architecture
+## ✨ Features
 
-```
-Network Interface → Packet Capture (Pcap4J) → Packet Parser
-   → Traffic Analyzer (fenêtre glissante) → Detection Engine
-   → Alert Manager → Database (SQLite) → Dashboard (Spring Boot + JS)
-```
-
-Détails complets, patterns de conception et choix techniques :
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Technologies
-
-| Catégorie | Choix |
+| Area | Capabilities |
 |---|---|
-| Langage | Java 17 |
+| Packet capture | Live capture from a selected interface using Pcap4J |
+| Detection | Port-scan patterns, SYN-flood-like traffic patterns, and suspicious IP-to-MAC changes |
+| Alert handling | Severity levels, console output, logging, and SQLite persistence |
+| Web dashboard | Dashboard, alerts, live traffic, statistics, settings, and about pages |
+| Analysis | Protocol distribution, active IPs, destination ports, and traffic-rate metrics |
+| API | REST endpoints for capture control, alerts, interfaces, statistics, and thresholds |
+| Testing | JUnit tests for the detection engine |
+
+## 🧱 Architecture
+
+```text
+Network Interface
+       |
+       v
+Pcap4J Packet Capture
+       |
+       v
+Packet Parser
+       |
+       v
+Traffic Analyzer (sliding time window)
+       |
+       v
+Detection Engine
+       |
+       v
+Alert Manager ------> SQLite
+       |
+       v
+Spring Boot REST API
+       |
+       v
+Web Dashboard
+```
+
+### Main components
+
+- **Capture layer:** obtains packets from the selected interface.
+- **Analysis layer:** extracts packet and flow-related information over time windows.
+- **Detection layer:** evaluates traffic against configured detection thresholds.
+- **Alert layer:** assigns severity and forwards events to logs and persistent storage.
+- **Presentation layer:** exposes REST endpoints and a multi-page dashboard.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design details.
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Language | Java 17 |
 | Build | Maven |
-| Capture réseau | Pcap4J (wrapper libpcap) |
-| API REST | Spring Boot 3 |
-| Base de données | SQLite (JDBC, org.xerial) |
-| Frontend | HTML / CSS / JavaScript vanilla |
-| Déploiement | Docker / Docker Compose |
+| Packet capture | Pcap4J / libpcap |
+| Backend and REST API | Spring Boot 3 |
+| Persistence | SQLite / JDBC |
+| Frontend | HTML, CSS, JavaScript |
+| Dashboard charts | Chart.js |
+| Containers | Docker Compose |
 | Tests | JUnit 5 |
 
-## Installation
+## 🚀 Quick Start
 
-### Prérequis système (Linux — Ubuntu/Kali recommandé)
+### Requirements
+
+- Linux is recommended for packet-capture labs (Ubuntu or Kali Linux).
+- JDK 17.
+- Maven.
+- libpcap development libraries.
+- Permission to capture traffic on the chosen interface.
+
+Install the system packages on Ubuntu:
 
 ```bash
 sudo apt update
 sudo apt install openjdk-17-jdk maven libpcap-dev git -y
 ```
 
-### Cloner et builder
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/iheb12-op/Java-NIDS.git
 cd Java-NIDS
-mvn clean package
 ```
 
-### Donner les droits de capture réseau (sans lancer en root)
+### 2. Build and test
 
 ```bash
-sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f $(which java))
+mvn clean package
+mvn test
 ```
 
-> Alternative rapide pour un lab : `sudo java -jar target/java-nids.jar`
-> (déconseillé hors environnement de test — voir [Limitations](#limitations)).
-
-### Lancer l'application
+### 3. Start the application
 
 ```bash
 java -jar target/java-nids.jar
 ```
 
-Le dashboard est accessible sur **http://localhost:8080**.
+Open **http://localhost:8080** in your browser.
 
-### Avec Docker
+> If the packaged JAR name differs in your local build, check the generated files in `target/` and use the actual JAR filename.
 
-```bash
-docker compose up --build
-```
+### Packet-capture permissions
 
-## Utilisation
+Packet capture may require elevated privileges or Linux capabilities. For a controlled lab, follow your operating system's libpcap/Pcap4J permission guidance. Avoid running a web application as root on a production or shared machine.
 
-1. Ouvrir le dashboard (`http://localhost:8080`).
-2. Choisir une interface réseau dans le menu déroulant.
-3. Cliquer sur **▶ Démarrer**.
-4. Observer les paquets, alertes et statistiques en temps réel.
+## 🖥️ Using the Dashboard
 
-L'API REST est aussi directement utilisable :
+1. Open the dashboard at `http://localhost:8080`.
+2. Select the network interface to monitor.
+3. Start capture.
+4. Review packet activity, statistics, and generated alerts.
+5. Adjust supported detection thresholds from Settings when needed.
+
+The Live Traffic page uses periodic polling; it is not a packet-by-packet WebSocket stream.
+
+## 🔌 API Overview
+
+The application exposes REST endpoints, including:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/capture/interfaces` | List available capture interfaces |
+| POST | `/api/capture/start` | Start capture on an interface |
+| GET | `/api/alerts` | Retrieve alerts |
+| GET | `/api/statistics` | Retrieve traffic statistics |
+| GET / POST | `/api/settings/thresholds` | Read or update supported detection thresholds |
+
+Example:
 
 ```bash
 curl http://localhost:8080/api/capture/interfaces
-curl -X POST http://localhost:8080/api/capture/start \
-     -H "Content-Type: application/json" \
-     -d '{"interfaceName":"eth0"}'
 curl http://localhost:8080/api/alerts
 curl http://localhost:8080/api/statistics
 ```
 
-## Tests de sécurité
-
-Guide complet (nmap, hping3, arpspoof, comparaison avec Wireshark) :
-[docs/TESTING.md](docs/TESTING.md).
-
-Tests unitaires du moteur de détection :
+For capture start, send JSON with the interface name:
 
 ```bash
-mvn test
+curl -X POST http://localhost:8080/api/capture/start \
+  -H "Content-Type: application/json" \
+  -d '{"interfaceName":"eth0"}'
 ```
 
-## Screenshots
+## 📸 Screenshots
 
-### Dashboard — vue d'ensemble avec 7 alertes réelles détectées (Port Scan, SYN Flood, ARP Spoofing)
-![Dashboard J-NIDS](docs/screenshots/dashboard-overview.png)
+### Dashboard
 
-### Page Alerts — table complète, filtrable et exportable
-![Page Alerts](docs/screenshots/alerts-page.png)
+![J-NIDS dashboard](docs/screenshots/dashboard-overview.png)
 
-### Page Live Traffic — flux d'événements et Top Talkers en temps réel
-![Page Live Traffic](docs/screenshots/live-traffic-page.png)
+### Alerts
 
-## Frontend — Dashboard SOC
+![J-NIDS alerts](docs/screenshots/alerts-page.png)
 
-Le dashboard a été entièrement reconstruit en interface multi-pages
-professionnelle (HTML5 / CSS3 / JavaScript ES6 / Bootstrap 5 / Chart.js /
-Font Awesome, dark mode uniquement), inspirée de l'ergonomie d'outils type
-Splunk / Wazuh / Kibana sans en copier le design.
+### Live traffic
 
-```
-src/main/resources/static/
-├── index.html                 → redirige vers pages/dashboard.html
-├── components/                → fragments HTML réutilisables (sidebar, navbar, alert-card)
-├── css/
-│   ├── style.css               → design tokens, reset, layout
-│   ├── components.css          → sidebar, navbar, cartes, table, badges, panneau latéral
-│   ├── dashboard.css           → styles propres à des pages spécifiques
-│   └── animations.css          → fade/slide/pulse/skeleton, avec respect de prefers-reduced-motion
-├── js/
-│   ├── utils.js                 → formatage, debounce, toasts, export CSV/JSON, anti-XSS
-│   ├── api.js                    → point d'accès UNIQUE à l'API REST (URL configurable)
-│   ├── layout.js                 → injection sidebar/navbar, horloge, statut capture, pouls réseau
-│   ├── charts.js                  → fabriques Chart.js réutilisables (thème sombre cohérent)
-│   ├── dashboard.js, alerts.js, statistics.js, live-traffic.js, settings.js
-│                                    → logique propre à chaque page
-└── pages/
-    ├── dashboard.html · alerts.html · statistics.html
-    ├── live-traffic.html · settings.html · about.html
-```
+![J-NIDS live traffic](docs/screenshots/live-traffic-page.png)
 
-**Pages** : Dashboard (8 cartes statistiques animées + 3 graphiques + alertes
-récentes), Alerts (table avec recherche/tri/filtres/pagination/export
-CSV+JSON/panneau de détail latéral), Live Traffic (flux d'événements + Top
-Talkers + répartition protocolaire), Statistics (top IP/ports/protocoles,
-évolution des attaques, heatmap horaire réelle, temps moyen entre alertes),
-Settings (seuils de détection modifiables à chaud côté backend, préférences
-d'affichage côté navigateur), About.
+## 🧪 Lab Validation
 
-**Principe de transparence des données** : toute valeur affichée provient
-du backend et reflète du trafic réellement capturé — rien n'est simulé côté
-frontend. La page Live Traffic fonctionne par polling (pas de flux
-paquet-par-paquet en v1, ce qui nécessiterait un WebSocket — voir
-Améliorations futures) ; ceci est documenté explicitement dans l'interface
-elle-même plutôt que dissimulé.
+The README's documented lab run used a Kali Linux VM and a Windows 11 host connected through a VMware Host-only network.
 
-**Endpoints backend ajoutés pour ce frontend** :
-- `GET/POST /api/settings/thresholds` — lecture/écriture à chaud des seuils
-  de détection (Port Scan, SYN Flood), en mémoire uniquement.
-- `/api/statistics` enrichi avec `packetsByProtocol`, `packetsPerSecond`,
-  `topActiveIps`, `topDestinationPorts` (calculés par le nouveau composant
-  `PacketStatsCollector`).
+| Scenario | Observed result in the documented lab |
+|---|---|
+| TCP SYN port scan | Port-scan alert generated |
+| High volume of unanswered SYN packets during the scan | SYN-flood-pattern alert generated |
+| Unexpected IP-to-MAC mapping change | ARP-spoofing alert generated |
 
-## Résultats
+The recorded tests reported detection of all three scenarios. The scan also triggered the SYN-pattern detector because many SYN packets did not receive matching ACK responses; this is a lab observation, not proof that every SYN burst is a denial-of-service attack.
 
-Tests réalisés en conditions réelles : Kali Linux (VM VMware, réseau
-Host-only VMnet1, IP `192.168.230.131`) attaquant une machine Windows 11
-hôte (IP `192.168.230.1`), avec J-NIDS capturant en temps réel sur
-l'interface VMnet1.
+See [docs/TESTING.md](docs/TESTING.md) for the test procedure.
 
-| Test | Outil | Détecté ? | Sévérité | Délai de détection | Source → Destination |
-|---|---|---|---|---|---|
-| Port Scan | `nmap -sS -Pn -p 1-500` | ✅ Oui | HIGH | < 10s (seuil configuré) | 192.168.230.131 → 192.168.230.1 |
-| SYN Flood | Effet de bord du scan nmap (500 SYN sans réponse) | ✅ Oui | CRITICAL | < 10s | 192.168.230.131 → 192.168.230.1 |
-| ARP Spoofing | `arpspoof -i eth0 -t 192.168.230.1 192.168.230.2` | ✅ Oui | CRITICAL | Quasi-instantané | 192.168.230.2 (MAC changée de `00:0c:29:f4:82:ea` vers `00:00:00:00:00:00`) |
+## ⚠️ Limitations
 
-**Observations et enseignements :**
+- Detection is threshold/signature-oriented; it is not machine-learning-based.
+- Threshold tuning is required to reduce false positives in different traffic environments.
+- The dashboard/API has no authentication in the documented version.
+- Capture is limited to one interface at a time.
+- IPv6 is not supported in the current documented version.
+- Live Traffic uses polling rather than WebSockets.
 
-- Un scan `nmap -sS` sur une plage de ports filtrés par le pare-feu de la
-  cible génère à la fois le pattern "Port Scan" (nombreux ports distincts
-  contactés) ET le pattern "SYN Flood" (nombreux SYN sans ACK reçu, car
-  aucun port ne répond) : les deux détecteurs se sont déclenchés
-  légitimement sur le même trafic, ce qui illustre bien qu'ils capturent
-  deux angles complémentaires d'un même événement réseau.
+**Security recommendation:** run this project only in an isolated, authorized lab. Do not expose its unauthenticated dashboard/API to an untrusted network.
 
-- **Faux positif identifié et corrigé** : la première version du
-  `PortScanDetector` comptait tous les paquets TCP/UDP pour calculer les
-  "ports distincts contactés", sans distinguer une tentative de connexion
-  (SYN) d'une réponse de serveur. Résultat : la navigation web normale
-  (un navigateur ouvrant plusieurs connexions parallèles vers un même
-  CDN, chacune sur un port éphémère différent) déclenchait de fausses
-  alertes PORT_SCAN. Correction appliquée : ne compter que les paquets TCP
-  avec flag SYN=true et ACK=false (véritables tentatives de connexion),
-  ce qui élimine ce faux positif tout en conservant la détection réelle.
+## 🧭 Possible Next Steps
 
-- L'IP `192.168.230.2` utilisée dans le test ARP Spoofing n'existe pas
-  réellement sur le réseau — c'est une IP arbitraire choisie pour le test.
-  `arpspoof` a donc annoncé une fausse association pour une IP fictive ;
-  le détecteur a correctement identifié le changement d'association
-  IP→MAC malgré cela, ce qui valide la logique de détection.
+- Add authentication and role-based access.
+- Improve detection-rule configuration and alert context.
+- Add IPv6 support.
+- Add WebSocket-based live updates.
+- Evaluate detection quality with repeatable datasets and documented metrics.
 
-- **Performance** : capture stable sur plusieurs milliers de paquets
-  (testé jusqu'à ~21 000 paquets capturés en continu) sans dégradation
-  visible de la réactivité du dashboard (rafraîchissement toutes les 3s).
+## 📄 License and Responsible Use
 
-**Point d'attention pour la reproduction de ces tests** : sous VMware, le
-mode réseau **Bridged** fonctionne mal avec certaines cartes Wi-Fi (échec
-de négociation DHCP côté VM). Le mode **Host-only** (VMnet dédié) s'est
-révélé plus fiable pour ce type de test en laboratoire local.
-
-## Limitations
-
-- Détection **signature-based** simple (seuils configurables), pas de
-  scoring statistique ni de machine learning en v1.
-- Pas d'authentification sur l'API REST/dashboard : à réserver à un usage
-  en lab isolé, ou à sécuriser (Spring Security) avant tout autre usage.
-- Capture mono-interface à la fois.
-- IPv6 non supporté en v1 (IPv4 + ARP uniquement).
-- Faux positifs possibles sur réseaux à fort trafic légitime (seuils à
-  ajuster dans `application.yml` selon l'environnement réel).
-
-## Améliorations futures
-
-- Règles configurables en YAML externe (chargées à chaud).
-- Detection engine à base de signatures façon Snort (règles textuelles).
-- Modèle de scoring statistique / ML léger pour réduire les faux positifs.
-- Export JSON/CSV des alertes, notifications email/Slack.
-- Support multi-interface simultané.
-- Authentification sur le dashboard (Spring Security + JWT).
-- WebSocket pour un dashboard temps réel sans polling.
-
----
-
-## Licence
-
-Projet pédagogique — libre d'utilisation à des fins d'apprentissage.
-À utiliser uniquement sur des réseaux dont tu as l'autorisation explicite.
+This repository describes an educational project. Use packet capture and traffic-generation tools only on systems and networks you own or are explicitly authorized to test.
